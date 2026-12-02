@@ -17,6 +17,16 @@ LINE = (
 
 
 def main() -> None:
+    # Guard: the line must stay inside the 1-160 character cap, and it
+    # may contain at most one non-ASCII character, which must be the
+    # em dash U+2014 used as the turn into the punch. A plain isascii
+    # check would wrongly reject that em dash, so count non-ASCII
+    # characters explicitly instead.
+    if not 1 <= len(LINE) <= 160:
+        raise SystemExit(f"entry length {len(LINE)} outside 1-160")
+    non_ascii = [c for c in LINE if ord(c) > 127]
+    if len(non_ascii) > 1 or (non_ascii and non_ascii[0] != "\u2014"):
+        raise SystemExit(f"unexpected non-ASCII characters: {non_ascii!r}")
     out_dir = (
         os.environ.get("MAKEFUN_OUTPUT_DIR")
         or os.environ.get("OUT_DIR")
